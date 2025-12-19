@@ -65,9 +65,36 @@ DGP <- function( t_in , r_in , Prob  , m_in ,mu , phi, sigma_in, burn_in=50 ){
 
 
 # Visualization of the MS-AR process --------------------------------------
+provat = 400
+r = 2
+m = 1
+mu2 = c(0,1)
+mu2_2 <- c(0,3)
+sigma1 <- c(1, sqrt(1.5))
+mu3_1 <- c( 0 , 1 , 2 )
+mu3_2 <- c( 3 , 6 , 9 )
+phi2_1 <- c( 0.3 , 0.9 )
+phi3_2 <- c( 0.3, 0.6, 0.9)
 
-sim <- DGP(provat,r, P, m, mu_1, phi_1,sigma_1)
+P_list <- list(
+  `p11=0.6,p22=0.4`  = matrix(c(0.6, 0.4,
+                                0.6, 0.4), nrow = r, ncol = r),
+  `p11=0.9,p22=0.9`  = matrix(c(0.9, 0.1,
+                                0.1, 0.9), nrow = r, ncol = r),
+  `p11=0.9,p22=0.98` = matrix(c(0.9, 0.1,
+                                0.02, 0.98), nrow = r, ncol = r)
+)
 
+P_list_3 <- list(
+  `p11=0.6,p22=0.4`  = matrix(c(0.6, 0.2, 0.2,
+                                0.02 , 0.9, 0.08, 0.02,0.08,0.9), 
+                              nrow = r_t3, ncol = r_t3),
+  `p11=0.9,p22=0.9`  = matrix(c(0.9, 0.02,0.08,0.02,0.9,0.08,0.02,
+                                0.08, 0.9), nrow = r_t3, ncol = r_t3)
+)
+
+
+sim <- DGP(provat,r, P_list$`p11=0.6,p22=0.4`, 1, mu_2, phi2_1,sigma_1)
 sim$y
 sim$states
 
@@ -120,7 +147,8 @@ montecarlo <- function(Nit, t_last ,r_last, P_last, m_last,
     y<-sim$y
     # get ARMA(p, q) automatically
     fit  <- auto.arima(y, d = 0, stepwise = FALSE,
-                       approximation = FALSE, seasonal = F,max.p = 3, max.q=2)
+                       approximation = FALSE, seasonal = F,max.p = 3, max.q=3,
+                       ic="aic")
     pstar <- fit$arma[1]
     qstar <- fit$arma[2]
     
@@ -139,7 +167,7 @@ montecarlo <- function(Nit, t_last ,r_last, P_last, m_last,
 
 
 #global variable 
-MC_iteration <- 20
+MC_iteration <- 1000
 T_vec <- c(100, 200, 400)
 
 ## Table 1 -----------------------------------------------------------------
@@ -207,24 +235,24 @@ sigma1 <- c(1, sqrt(1.5),1.5)
 
 mulist<- list(
   `dist1` = matrix(c(0,1,2), nrow = m, ncol = r_t3),
-  `dist3` = matrix(c(3, 6, 9), nrow = m, ncol = r_t3),
+  `dist3` = matrix(c(3, 6, 9), nrow = m, ncol = r_t3)
 )
 
 #third table var
 phi_list <- list(
   `phi2=0.3phi3=0.3` = matrix(c(0.3, 0.3,0.3 ), nrow = m, ncol = r_t3),
-  `phi2=0.6phi3=0.9` = matrix(c(0.3, 0.6, 0.9), nrow = m, ncol = r_t3),
+  `phi2=0.6phi3=0.9` = matrix(c(0.3, 0.6, 0.9), nrow = m, ncol = r_t3)
 )
 
 P_list_3 <- list(
   `p11=0.6,p22=0.4`  = matrix(c(0.6, 0.2, 0.2,
                                 0.02 , 0.9, 0.08, 0.02,0.08,0.9), 
                               nrow = r_t3, ncol = r_t3),
-  `p11=0.9,p22=0.9`  = matrix(c(0.9, 0.02,,0.08,0.02,0.9,0.08,0.02,
-                                0.08, 0.9), nrow = r_t3, ncol = r_t3),
+  `p11=0.9,p22=0.9`  = matrix(c(0.9, 0.02,0.08,0.02,0.9,0.08,0.02,
+                                0.08, 0.9), nrow = r_t3, ncol = r_t3)
 )
 
-res_3_table <- lapply(mu_list, function(mu) {
+res_3_table <- lapply(mulist, function(mu) {
   lapply(phi_list, function(phi) {
   lapply(P_list_3, function(P) {
     setNames(
@@ -235,3 +263,4 @@ res_3_table <- lapply(mu_list, function(mu) {
     )
   })
 })})
+
